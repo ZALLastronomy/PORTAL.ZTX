@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ZTX - ZENITH TRANS X-DIMENSIONS</title>
+<style>
+:root{--bg:#0a0f1e;--card:#111827;--accent:#38bdf8;--accent2:#a78bfa;--text:#e5e7eb;--muted:#9ca3af;--danger:#ef4444;--success:#10b981}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(ellipse at top,var(--bg) 0%,#000 100%);color:var(--text);min-height:100vh;padding:16px;display:flex;align-items:center;justify-content:center;overflow-x:hidden;position:relative}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-image:radial-gradient(2px 2px at 20px 30px,#eee,transparent),radial-gradient(2px 2px at 40px 70px,rgba(255,255,255,0.8),transparent),radial-gradient(1px 1px at 90px 40px,#fff,transparent),radial-gradient(1px 1px at 130px 80px,rgba(255,255,255,0.6),transparent),radial-gradient(2px 2px at 160px 30px,#fff,transparent);background-repeat:repeat;background-size:200px 200px;animation:twinkle 5s ease-in-out infinite;z-index:-1}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:0.4}}
+.card{background:rgba(17,24,39,0.85);backdrop-filter:blur(10px);border-radius:16px;padding:24px;max-width:500px;width:100%;box-shadow:0 8px 32px rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.3);position:relative;z-index:1;display:none}
+h1{font-size:1.5rem;text-align:center;margin-bottom:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:24px}
+.form-group{margin-bottom:16px}
+label{display:block;margin-bottom:6px;font-size:0.9rem;color:var(--muted)}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:rgba(17,24,39,0.6);color:var(--text);font-size:0.95rem}
+input:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(56,189,248,0.3);border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-weight:600;font-size:1rem;cursor:pointer;transition:all 0.3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(56,189,248,0.4)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.btn-outline{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-group{display:grid;gap:10px;margin-top:16px}
+.member-card{background:linear-gradient(135deg,var(--card),var(--bg));border:2px solid var(--accent);border-radius:16px;padding:20px;text-align:center}
+.kode-member{font-size:1.2rem;font-weight:700;color:var(--accent);letter-spacing:2px;margin-bottom:8px}
+.news-item{background:rgba(17,24,39,0.6);border-radius:12px;padding:16px;margin-bottom:12px;border-left:3px solid var(--accent)}
+.news-item img{width:100%;border-radius:8px;margin-bottom:10px;cursor:pointer}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.gallery-item{position:relative;border-radius:10px;overflow:hidden;background:rgba(17,24,39,0.6)}
+.gallery-item img{width:100%;height:120px;object-fit:cover;display:block;cursor:pointer}
+.delete-btn{position:absolute;top:6px;right:6px;background:var(--danger);border:none;border-radius:50%;width:24px;height:24px;color:#fff;cursor:pointer;font-size:14px}
+.admin-item{background:rgba(17,24,39,0.6);border-radius:10px;padding:12px;margin-bottom:10px;border-left:3px solid var(--danger)}
+.loading{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;flex-direction:column;color:#fff}
+.spinner{border:3px solid rgba(56,189,248,0.2);border-top:3px solid var(--accent);border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.step-counter{font-size:0.8rem;color:var(--muted);text-align:center;margin-bottom:16px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1000;align-items:center;justify-content:center}
+.modal img{max-width:90%;max-height:90%;border-radius:12px}
+.modal-close{position:absolute;top:20px;right:20px;background:var(--danger);border:none;border-radius:50%;width:40px;height:40px;color:#fff;font-size:24px;cursor:pointer}
+@media(max-width:480px){.card{padding:20px}h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loadingCard"><div class="spinner"></div><p id="loadingText">Memproses...</p></div>
+
+<div class="card" id="authMenu" style="display:block"><h1>ZTX</h1><p class="subtitle">ZENITH TRANS X-DIMENSIONS</p><div class="btn-group"><button class="btn" onclick="showRegister()">Daftar Member Baru</button><button class="btn btn-outline" onclick="showLogin()">Login Member</button><button class="btn btn-outline" onclick="showAdminLogin()">Login Admin</button></div></div>
+
+<div class="card" id="formCard"><h1>Form Pendaftaran</h1><div class="step-counter" id="stepCounter">Langkah 1 dari 6</div><div id="stepContainer"></div><div class="btn-group"><button class="btn" id="nextBtn" onclick="nextStep()">Selanjutnya</button><button class="btn btn-outline" id="prevBtn" onclick="prevStep()" style="display:none">Kembali</button><button class="btn btn-outline" onclick="cancelRegister()">Batal</button></div></div>
+
+<div class="card" id="loginCard"><h1>Login Member</h1><div class="form-group"><label>Nama Lengkap</label><input type="text" id="loginNama"></div><div class="form-group"><label>Password</label><input type="password" id="loginPassword"></div><div class="btn-group"><button class="btn" onclick="doLogin()">Login</button><button class="btn btn-outline" onclick="backToAuth()">Kembali</button></div></div>
+
+<div class="card" id="adminLoginCard"><h1>Login Admin</h1><div class="form-group"><label>Password Admin</label><input type="password" id="adminPassword"></div><div class="btn-group"><button class="btn" onclick="doAdminLogin()">Masuk</button><button class="btn btn-outline" onclick="backToAuth()">Kembali</button></div></div>
+
+<div class="card" id="adminMenu"><h1>Panel Admin</h1><div class="btn-group"><button class="btn" onclick="showAllMembers()">Lihat Semua Member</button><button class="btn btn-danger" onclick="logoutAdmin()">Logout Admin</button></div></div>
+
+<div class="card" id="adminPanel"><h1>Daftar Member ZTX</h1><div id="adminList"></div><div class="btn-group"><button class="btn btn-outline" onclick="backToAdminMenu()">Kembali</button></div></div>
+
+<div class="card" id="memberMenu"><h1>Selamat Datang!</h1><div class="member-card" style="margin-bottom:20px"><div class="kode-member" id="showKode"></div><p><strong id="showNama"></strong></p><p style="font-size:0.85rem;color:var(--muted)" id="showUmur"></p><p style="font-size:0.85rem;color:var(--muted)" id="showKelas"></p><p style="font-size:0.85rem;color:var(--muted)" id="showKota"></p></div><div class="btn-group"><button class="btn" onclick="showCard()">Lihat Kartu Member</button><button class="btn btn-outline" onclick="showNews()">Berita Astronomi</button><button class="btn btn-outline" onclick="showQuiz()">Kuis Harian</button><button class="btn btn-outline" onclick="showEvent()">Event Countdown</button><button class="btn btn-outline" onclick="showGallery()">Galeri Foto</button><button class="btn btn-outline" onclick="showSky()">Peta Langit</button><button class="btn btn-outline" onclick="showGlossary()">Kamus Astronomi</button><button class="btn btn-outline" onclick="showForum()">Forum Chat</button><button class="btn btn-danger" onclick="logout()">Logout</button></div></div>
+
+<div class="card" id="memberCard"><div class="member-card" id="cardToDownload"><div class="kode-member" id="cardKode"></div><h2 style="margin-bottom:16px;color:var(--accent)">MEMBER ZTX</h2><div style="text-align:left;margin-top:20px;line-height:2"><p><strong>Nama:</strong> <span id="cardNama"></span></p><p><strong>Umur:</strong> <span id="cardUmur"></span> tahun</p><p><strong>Kelas:</strong> <span id="cardKelas"></span></p><p><strong>Kota:</strong> <span id="cardKota"></span></p></div><p style="margin-top:20px;font-size:0.8rem;color:var(--muted)">ZENITH TRANS X-DIMENSIONS</p><p style="font-size:0.7rem;color:var(--muted)">by zall_astronomi</p></div><div class="btn-group"><button class="btn" onclick="downloadCard()">Download Kartu PNG</button><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="newsCard"><h1>Berita Astronomi</h1><div id="newsContainer"></div><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="quizCard"><h1>Kuis Astronomi</h1><div id="quizContainer"></div><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="eventCard"><h1>Event Terdekat</h1><div id="eventContainer"></div><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="galleryCard"><h1>Galeri Foto Lo</h1><div class="form-group"><label>Upload Foto</label><input type="file" id="photoInput" accept="image/*"></div><div class="form-group"><label>Caption</label><input type="text" id="photoCaption" placeholder="Tulis caption..."></div><button class="btn" onclick="uploadPhoto()">Upload Foto</button><div class="gallery-grid" id="galleryGrid"></div><p id="emptyGallery" style="text-align:center;color:var(--muted);margin-top:20px">Belum ada foto</p><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="skyCard"><h1>Peta Langit Real-time</h1><div id="skyContainer" style="text-align:center;padding:20px"></div><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="glossaryCard"><h1>Kamus Astronomi</h1><div class="form-group"><input type="text" id="searchGlossary" placeholder="Cari istilah..." onkeyup="searchGlossary()"></div><div id="glossaryContainer" style="max-height:400px;overflow-y:auto"></div><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="card" id="forumCard"><h1>Forum Member ZTX</h1><div id="forumChat" style="max-height:350px;overflow-y:auto;margin-bottom:16px;padding:10px;background:rgba(17,24,39,0.6);border-radius:10px"></div><div class="form-group"><textarea id="chatInput" placeholder="Tulis pesan..." style="min-height:60px"></textarea></div><button class="btn" onclick="sendChat()">Kirim</button><div class="btn-group"><button class="btn btn-outline" onclick="backToMenu()">Kembali</button></div></div>
+
+<div class="modal" id="imageModal" onclick="closeModal()"><button class="modal-close" onclick="closeModal()">&times;</button><img id="modalImage" src=""></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+const SUPABASE_URL = 'https://usyuvonlnhuyyzpevegj.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_obnkeO7EotqbyQ1wTlPgGw_Fxdwzp6F'
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
+
+const ADMIN_PASSWORD = "ZTX2024"
+let currentStep=0, formData={}, stepValues={}, quizScore=0, currentQuiz=0
+
+const steps=[
+  {id:'nama',label:'Nama Lengkap',type:'text'},
+  {id:'umur',label:'Umur',type:'number'},
+  {id:'kelas',label:'Kelas',type:'text'},
+  {id:'kota',label:'Asal Kota',type:'text'},
+  {id:'alasan',label:'Alasan Gabung ZTX',type:'textarea'},
+  {id:'password',label:'Buat Password',type:'password'}
+]
+
+const quizData=[
+  {q:"Planet terbesar di tata surya?",a:["Mars","Jupiter","Saturnus","Bumi"],benar:1},
+  {q:"Bintang terdekat dari Bumi?",a:["Sirius","Matahari","Proxima Centauri","Alpha Centauri"],benar:1},
+  {q:"Gerhana Matahari terjadi saat?",a:["Bulan di antara Bumi-Matahari","Bumi di antara Bulan-Matahari","Mars sejajar","Venus transit"],benar:0},
+  {q:"Galaksi kita namanya?",a:["Andromeda","Bima Sakti","Triangulum","Sombrero"],benar:1},
+  {q:"Planet merah disebut?",a:["Venus","Mars","Jupiter","Saturnus"],benar:1}
+]
+
+const events=[{nama:"Hujan Meteor Geminids",tanggal:"2025-12-14"},{nama:"Konjungsi Jupiter-Saturnus",tanggal:"2025-12-21"},{nama:"Gerhana Bulan Total",tanggal:"2026-03-14"}]
+
+const glossaryData=[
+  {istilah:"Apogee",arti:"Titik terjauh Bulan dari Bumi"},
+  {istilah:"Perigee",arti:"Titik terdekat Bulan dari Bumi"},
+  {istilah:"Konjungsi",arti:"Dua benda langit terlihat berdekatan"},
+  {istilah:"Nebula",arti:"Awan gas tempat bintang lahir"},
+  {istilah:"Galaksi",arti:"Kumpulan miliaran bintang"}
+]
+
+function showLoading(t){document.getElementById('loadingText').textContent=t;document.getElementById('loadingCard').style.display='flex';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
+function hideLoading(){document.getElementById('loadingCard').style.display='none';document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+
+async function getNextKode(){const {data}=await supabase.from('members').select('kode').order('id',{ascending:false}).limit(1);const tahun=new Date().getFullYear();if(!data||!data.length)return`ZTX-${tahun}001`;const num=parseInt(data[0].kode.split('-')[2]);return`ZTX-${tahun}${String(num+1).padStart(3,'0')}`}
+
+function renderStep(){const s=steps[currentStep];document.getElementById('stepCounter').textContent=`Langkah ${currentStep+1} dari ${steps.length}`;const inp=s.type==='textarea'?`<textarea id="${s.id}">${stepValues[s.id]||''}</textarea>`:`<input type="${s.type}" id="${s.id}" value="${stepValues[s.id]||''}">`;document.getElementById('stepContainer').innerHTML=`<div class="form-group"><label>${s.label}</label>${inp}</div>`;document.getElementById('nextBtn').textContent=currentStep===steps.length-1?'Selesai':'Selanjutnya';document.getElementById('prevBtn').style.display=currentStep===0?'none':'block'}
+
+function nextStep(){const s=steps[currentStep];const v=document.getElementById(s.id).value.trim();if(!v){alert('Isi dulu!');return}if(s.id==='password'&&v.length<4){alert('Min 4 karakter!');return}stepValues[s.id]=v;formData[s.id]=v;document.getElementById('formCard').style.display='none';showLoading('Menyimpan...');setTimeout(async()=>{currentStep++;if(currentStep<steps.length){hideLoading();document.getElementById('formCard').style.display='block';renderStep()}else{await finishReg()}},500)}
+function prevStep(){stepValues[steps[currentStep].id]=document.getElementById(steps[currentStep].id).value;currentStep--;document.getElementById('formCard').style.display='block';renderStep()}
+
+async function finishReg(){try{const kode=await getNextKode();formData.kode=kode;const {error}=await supabase.from('members').insert([formData]);if(error)throw error;hideLoading();updateMemberDisplay();document.getElementById('formCard').style.display='none';showMemberMenu()}catch(e){hideLoading();alert(e.message)}}
+
+async function doLogin(){const n=document.getElementById('loginNama').value.trim();const p=document.getElementById('loginPassword').value.trim();if(!n||!p){alert('Isi semua!');return}showLoading('Login...');try{const {data,error}=await supabase.from('members').select().eq('nama',n).eq('password',p).single();if(error||!data)throw new Error('Nama/password salah!');formData=data;hideLoading();updateMemberDisplay();document.getElementById('loginCard').style.display='none';showMemberMenu()}catch(e){hideLoading();alert(e.message)}}
+
+function updateMemberDisplay(){document.getElementById('showKode').textContent=formData.kode||'';document.getElementById('showNama').textContent=formData.nama||'';document.getElementById('showUmur').textContent=formData.umur?formData.umur+' tahun':'';document.getElementById('showKelas').textContent=formData.kelas||'';document.getElementById('showKota').textContent=formData.kota||''}
+
+async function showAllMembers(){document.getElementById('adminMenu').style.display='none';showLoading('Ambil data...');try{const {data}=await supabase.from('members').select().order('id',{ascending:false});let html='';data.forEach(m=>{html+=`<div class="admin-item"><div style="display:flex;justify-content:space-between"><div><h4>${m.nama}</h4><p>Kode:${m.kode} | ${m.umur}th | ${m.kelas} | ${m.kota}</p></div><button class="btn btn-danger" style="width:auto;padding:8px 12px" onclick="kickMember(${m.id})">Kick</button></div></div>`});if(!html)html='<p style="text-align:center;color:var(--muted)">Belum ada member</p>';document.getElementById('adminList').innerHTML=html;hideLoading();document.getElementById('adminPanel').style.display='block'}catch(e){hideLoading();alert(e.message)}}
+async function kickMember(id){if(confirm('Yakin kick?')){showLoading('Hapus...');await supabase.from('members').delete().eq('id',id);hideLoading();showAllMembers()}}
+
+async function showNews(){document.getElementById('memberMenu').style.display='none';showLoading('Ambil berita NASA...');try{const res=await fetch('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=3');const data=await res.json();document.getElementById('newsContainer').innerHTML=data.map(n=>`<div class="news-item">${n.url&&n.media_type==='image'?`<img src="${n.url}" onclick="openModal('${n.url}')">`:''}<h3>${n.title}</h3><p>${n.explanation?.substring(0,200)}...</p></div>`).join('')}catch(e){document.getElementById('newsContainer').innerHTML='<p>Gagal load berita</p>'}finally{hideLoading();document.getElementById('newsCard').style.display='block'}}
+
+function showQuiz(){document.getElementById('memberMenu').style.display='none';quizScore=0;currentQuiz=0;renderQuiz();document.getElementById('quizCard').style.display='block'}
+function renderQuiz(){if(currentQuiz>=quizData.length){document.getElementById('quizContainer').innerHTML=`<div style="text-align:center;padding:20px"><h3>Skor: ${quizScore}/${quizData.length}</h3><button class="btn" onclick="showQuiz()">Ulangi</button></div>`;return}const q=quizData[currentQuiz];document.getElementById('quizContainer').innerHTML=`<h3>Soal ${currentQuiz+1}/${quizData.length}</h3><p style="margin:16px 0">${q.q}</p>${q.a.map((o,i)=>`<button class="btn btn-outline" style="margin-bottom:8px" onclick="checkAnswer(${i})">${o}</button>`).join('')}`}
+function checkAnswer(i){if(i===quizData[currentQuiz].benar)quizScore++;currentQuiz++;renderQuiz()}
+
+function showEvent(){document.getElementById('memberMenu').style.display='none';const html=events.map(e=>{const d=new Date(e.tanggal);const diff=Math.ceil((d-new Date())/86400000);return`<div class="news-item"><h3>${e.nama}</h3><p>${d.toLocaleDateString('id-ID')}</p><p style="color:var(--accent)">Sisa ${diff} hari</p></div>`}).join('');document.getElementById('eventContainer').innerHTML=html;document.getElementById('eventCard').style.display='block'}
+
+async function showGallery(){document.getElementById('memberMenu').style.display='none';document.getElementById('galleryCard').style.display='block';await loadGallery()}
+async function loadGallery(){const {data}=await supabase.from('gallery').select().eq('nama',formData.nama).order('id',{ascending:false});const grid=document.getElementById('galleryGrid');const empty=document.getElementById('emptyGallery');if(!data.length){grid.innerHTML='';empty.style.display='block';return}empty.style.display='none';grid.innerHTML=data.map(g=>`<div class="gallery-item"><img src="${g.url}" onclick="openModal('${g.url}')"><button class="delete-btn" onclick="delPhoto(${g.id})">&times;</button><p style="padding:8px;font-size:0.8rem">${g.caption}</p></div>`).join('')}
+
+async function uploadPhoto(){
+  const f=document.getElementById('photoInput').files[0];
+  const cap=document.getElementById('photoCaption').value.trim();
+  if(!f||!cap){alert('Pilih foto + isi caption!');return}
+  showLoading('Upload...');
+  const fname=`${Date.now()}_${f.name}`;
+  const {error:upErr}=await supabase.storage.from('gallery').upload(fname,f);
+  if(upErr){hideLoading();alert(upErr.message);return}
+  const {data}=supabase.storage.from('gallery').getPublicUrl(fname);
+  const publicUrl=data.publicUrl;
+  await supabase.from('gallery').insert([{nama:formData.nama,url:publicUrl,caption:cap}]);
+  hideLoading();
+  document.getElementById('photoInput').value='';
+  document.getElementById('photoCaption').value='';
+  loadGallery();
+}
+
+async function delPhoto(id){if(confirm('Hapus foto?')){await supabase.from('gallery').delete().eq('id',id);loadGallery()}}
+
+function showSky(){document.getElementById('memberMenu').style.display='none';const now=new Date();const hour=now.getHours();let msg=hour>=18||hour<6?'Langit malam: Lihat Orion, Sirius, Pleiades':'Langit siang: Matahari paling terang';document.getElementById('skyContainer').innerHTML=`<p>${msg}</p><p style="color:var(--muted);margin-top:10px">${now.toLocaleTimeString('id-ID')}</p>`;document.getElementById('skyCard').style.display='block'}
+
+function showGlossary(){document.getElementById('memberMenu').style.display='none';searchGlossary();document.getElementById('glossaryCard').style.display='block'}
+function searchGlossary(){const q=document.getElementById('searchGlossary').value.toLowerCase();const filtered=glossaryData.filter(g=>g.istilah.toLowerCase().includes(q)||g.arti.toLowerCase().includes(q));document.getElementById('glossaryContainer').innerHTML=filtered.map(g=>`<div class="news-item"><h3>${g.istilah}</h3><p>${g.arti}</p></div>`).join('')||'<p>Tidak ditemukan</p>'}
+
+async function showForum(){document.getElementById('memberMenu').style.display='none';document.getElementById('forumCard').style.display='block';await loadChat()}
+async function loadChat(){const {data}=await supabase.from('forum').select().order('id',{ascending:true});document.getElementById('forumChat').innerHTML=data.map(c=>`<p style="margin-bottom:8px"><strong>${c.nama}:</strong> ${c.pesan}</p>`).join('')||'<p style="color:var(--muted)">Belum ada chat</p>'}
+async function sendChat(){const msg=document.getElementById('chatInput').value.trim();if(!msg)return;await supabase.from('forum').insert([{nama:formData.nama,pesan:msg}]);document.getElementById('chatInput').value='';loadChat()}
+
+function showCard(){document.getElementById('memberMenu').style.display='none';document.getElementById('cardKode').textContent=formData.kode;document.getElementById('cardNama').textContent=formData.nama;document.getElementById('cardUmur').textContent=formData.umur;document.getElementById('cardKelas').textContent=formData.kelas;document.getElementById('cardKota').textContent=formData.kota;document.getElementById('memberCard').style.display='block'}
+function downloadCard(){const c=document.createElement('canvas');const ctx=c.getContext('2d');c.width=500;c.height=450;const g=ctx.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#111827');g.addColorStop(1,'#0a0f1e');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='rgba(56,189,248,0.3)';ctx.lineWidth=2;ctx.strokeRect(10,10,c.width-20,c.height-20);ctx.fillStyle='#38bdf8';ctx.font='bold 16px Segoe UI';ctx.textAlign='center';ctx.fillText(formData.kode,c.width/2,40);ctx.font='bold 24px Segoe UI';ctx.fillText('MEMBER ZTX',c.width/2,70);ctx.fillStyle='#e5e7eb';ctx.font='20px Segoe UI';ctx.fillText('Kartu Anggota',c.width/2,100);ctx.font='16px Segoe UI';ctx.textAlign='left';let y=150;[['Nama',formData.nama],['Umur',formData.umur+' tahun'],['Kelas',formData.kelas],['Kota',formData.kota]].forEach(([l,v])=>{ctx.fillStyle='#9ca3af';ctx.fillText(l+':',40,y);ctx.fillStyle='#e5e7eb';ctx.font='bold 16px Segoe UI';ctx.fillText(v,200,y);ctx.font='16px Segoe UI';y+=40});ctx.fillStyle='#9ca3af';ctx.font='12px Segoe UI';ctx.textAlign='center';ctx.fillText('ZENITH TRANS X-DIMENSIONS',c.width/2,c.height-30);ctx.fillText('by zall_astronomi',c.width/2,c.height-15);const a=document.createElement('a');a.download=`Kartu-${formData.kode}.png`;a.href=c.toDataURL('image/png');a.click()}
+
+function openModal(src){document.getElementById('modalImage').src=src;document.getElementById('imageModal').style.display='flex'}
+function closeModal(){document.getElementById('imageModal').style.display='none'}
+
+function showRegister(){document.getElementById('authMenu').style.display='none';currentStep=0;stepValues={};renderStep();document.getElementById('formCard').style.display='block'}
+function showLogin(){document.getElementById('authMenu').style.display='none';document.getElementById('loginCard').style.display='block'}
+function showAdminLogin(){document.getElementById('authMenu').style.display='none';document.getElementById('adminLoginCard').style.display='block'}
+function backToAuth(){document.getElementById('loginCard').style.display='none';document.getElementById('adminLoginCard').style.display='none';document.getElementById('authMenu').style.display='block'}
+function cancelRegister(){document.getElementById('formCard').style.display='none';document.getElementById('authMenu').style.display='block'}
+function doAdminLogin(){const p=document.getElementById('adminPassword').value;if(p!==ADMIN_PASSWORD){alert('Password salah!');return}document.getElementById('adminLoginCard').style.display='none';document.getElementById('adminMenu').style.display='block'}
+function logoutAdmin(){document.getElementById('adminMenu').style.display='none';document.getElementById('adminPanel').style.display='none';document.getElementById('authMenu').style.display='block'}
+function backToAdminMenu(){document.getElementById('adminPanel').style.display='none';document.getElementById('adminMenu').style.display='block'}
+function showMemberMenu(){updateMemberDisplay();document.getElementById('memberMenu').style.display='block'}
+function backToMenu(){['memberCard','newsCard','quizCard','eventCard','galleryCard','skyCard','glossaryCard','forumCard'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById('memberMenu').style.display='block'}
+function logout(){formData={};backToMenu();document.getElementById('memberMenu').style.display='none';document.getElementById('authMenu').style.display='block'}
+
+// Export semua fungsi ke window biar onclick jalan
+window.showRegister=showRegister;window.showLogin=showLogin;window.showAdminLogin=showAdminLogin;window.doLogin=doLogin;window.doAdminLogin=doAdminLogin;window.nextStep=nextStep;window.prevStep=prevStep;window.cancelRegister=cancelRegister;window.logoutAdmin=logoutAdmin;window.backToAdminMenu=backToAdminMenu;window.showCard=showCard;window.downloadCard=downloadCard;window.backToMenu=backToMenu;window.logout=logout;window.openModal=openModal;window.closeModal=closeModal;window.checkAnswer=checkAnswer;window.uploadPhoto=uploadPhoto;window.delPhoto=delPhoto;window.sendChat=sendChat;window.kickMember=kickMember;window.showAllMembers=showAllMembers;window.showNews=showNews;window.showQuiz=showQuiz;window.showEvent=showEvent;window.showGallery=showGallery;window.showSky=showSky;window.showGlossary=showGlossary;window.searchGlossary=searchGlossary;window.showForum=showForum;window.backToAuth=backToAuth;
+</script>
+</body>
+</html>
